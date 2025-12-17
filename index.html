@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://kit.fontawesome.com/ccbe774c31.js" crossorigin="anonymous"></script>    <style>
+        body { 
+            margin: 0;
+            background-color: rgba(56, 52, 52, 0.983);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 100vw;
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+        }
+
+        .flipbook { 
+            width: 100vw; 
+            height: 100vh; 
+
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.8));
+            perspective: 2000px; 
+        }
+
+        
+ 
+
+        .action-bar {
+            width: 100%;
+            padding: 8px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: transparent; 
+            color: #7b7b7b;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .action-bar .btn {
+            font-size: 24px;
+            cursor: pointer;
+            margin: 0 10px;
+            user-select: none;
+        }
+
+        .action-bar .btn.disabled {
+            color: #333;
+            pointer-events: none;
+        }
+
+        .action-bar .page-num {
+            font-size: 14px;
+            margin: 0 15px;
+        }
+
+        .flipbook .viewport {
+            width: 90vw !important;
+            height: calc(100vh - 80px) !important;
+            margin: auto;
+        }
+
+        #musicButton {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            z-index: 3000;
+            cursor: pointer;
+            background: none;      /* Removes any background */
+            border: none;          /* Removes default button borders */
+            opacity: 0.4;          /* Makes it 60% transparent by default */
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        #musicButton:hover {
+            opacity: 1;       
+            transform: scale(1.1); 
+        }
+
+      
+    </style>
+</head>
+<body>
+    <div id="app">
+        <flipbook
+            ref="flipbook" 
+            :pages="pages"
+            class="flipbook"
+            v-slot="fb"
+            @flip-left-start="playFlip"
+            @flip-right-start="playFlip"
+        >
+            <div class="action-bar">
+                <span 
+                    class="btn left"
+                    :class="{ disabled: !fb.canFlipLeft }"
+                    @click="fb.flipLeft()"
+                >&#9664;</span> 
+
+                <span 
+                    class="btn plus"
+                    :class="{ disabled: !fb.canZoomIn }"
+                    @click="fb.zoomIn()"
+                >+</span> 
+                
+                <span class="page-num">
+                   {{ fb.page }} / {{ fb.numPages }}
+                </span>
+
+                <span 
+                    class="btn minus"
+                    :class="{ disabled: !fb.canZoomOut }"
+                    @click="fb.zoomOut()"
+                >-</span> 
+                
+                <span 
+                    class="btn right"
+                    :class="{ disabled: !fb.canFlipRight }"
+                    @click="fb.flipRight()"
+                >&#9654;</span> 
+            </div>
+        </flipbook>
+
+        <audio id="flipSound" src="pageflip.mp3"></audio>
+        
+        <audio id="bgMusic" src="bgmusic.mp3" loop muted></audio>
+        
+        <button id="musicButton" @click="unlockAudio" style="position: absolute; top: 18px; left: 15px; z-index: 1000; color: #7b7b7b; font-size: larger;">
+            <i class="fa-solid fa-headphones fa-flip-horizontal"></i>
+        </button>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/flipbook-vue"></script>
+
+    <script>
+    const { createApp } = Vue;
+
+    const app = createApp({
+        data() {
+            return {
+                // Correct pathing for your images
+                pages: [
+                    null, '1.jpg', '2.jpg', '3.jpg', '4.jpg',
+                    '5.jpg', '6.jpg', '7.jpg', '8.jpg'
+                ]
+            };
+        },
+        methods: {
+            // This function is now triggered by BOTH buttons and screen clicks
+            playFlip() {
+                const audio = document.getElementById('flipSound');
+                if (audio) {
+                    audio.currentTime = 0; 
+                    audio.play().catch(e => console.log("Sound ready for user interaction"));
+                }
+            },
+            unlockAudio() {
+                const bg = document.getElementById('bgMusic');
+                if (bg) {
+                    bg.muted = false;
+                    bg.play();
+                    document.getElementById('musicButton').style.display = 'none';
+                }
+            }
+        }
+    });
+
+    app.component('flipbook', Flipbook);
+    app.mount('#app');
+    </script>
+</body>
+</html>
